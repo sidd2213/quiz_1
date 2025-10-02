@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>India & Navaratri Quiz</title>
+  <style>
+    :root{
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --accent: #1e6fff;
+      --accent-dark: #1257d8;
+      --success: #d4f7d4;
+      --danger: #f7d4d4;
+      --text: #222;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+
+    /* center full-screen */
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+
+    /* card */
+    .card{
+      width:min(920px, 96%);
+      background:var(--card);
+      border-radius:12px;
+      box-shadow: 0 10px 30px rgba(30, 60, 120, 0.08);
+      padding:32px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    header h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:0.2px;
+    }
+
+    .meta{
+      font-size:14px;
+      color:#666;
+    }
+
+    .question{
+      font-size:26px; /* MEDIUM choice */
+      line-height:1.25;
+      font-weight:600;
+      margin:0;
+      min-height:64px;
+      text-align:left;
+    }
+
+    .options{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin-top:10px;
+    }
+
+    .option{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 16px;
+      border-radius:10px;
+      border:1px solid rgba(34,34,34,0.06);
+      cursor:pointer;
+      transition:transform .08s ease, box-shadow .08s ease;
+      user-select:none;
+    }
+
+    .option:hover{ transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30,60,120,0.06); }
+
+    .option input[type="radio"]{
+      width:20px;
+      height:20px;
+      accent-color: var(--accent);
+      flex-shrink:0;
+    }
+
+    .option-label{
+      font-size:20px; /* MEDIUM option size */
+    }
+
+    .option.correct{ background: var(--success); border-color: rgba(0,160,80,0.18); }
+    .option.wrong{ background: var(--danger); border-color: rgba(200,30,30,0.12); }
+
+    .controls{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:12px;
+      margin-top:6px;
+    }
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:20px;
+      font-weight:600;
+      box-shadow: 0 6px 18px rgba(30,90,220,0.12);
+    }
+    .btn.secondary{
+      background:#fff;
+      color:var(--accent);
+      border:1px solid rgba(30,110,255,0.12);
+      box-shadow:none;
+    }
+    .btn:disabled{
+      opacity:0.6;
+      cursor:not-allowed;
+      transform:none;
+      box-shadow:none;
+    }
+
+    .feedback{
+      text-align:center;
+      font-weight:700;
+      min-height:28px;
+    }
+
+    /* final overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(rgba(10,20,40,0.45), rgba(10,20,40,0.45));
+      z-index:60;
+    }
+    .result{
+      width:min(540px,94%);
+      background:var(--card);
+      border-radius:12px;
+      padding:28px;
+      text-align:center;
+      box-shadow: 0 18px 60px rgba(10,30,80,0.25);
+    }
+    .score{
+      font-size:36px;
+      font-weight:800;
+      margin:12px 0;
+    }
+    .small{
+      font-size:15px;
+      color:#555;
+    }
+
+    /* responsive */
+    @media (max-width:520px){
+      .question{ font-size:20px; }
+      .option-label{ font-size:16px; }
+      .btn{ font-size:18px; padding:10px 14px; }
+      .score{ font-size:28px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="main" aria-labelledby="quizTitle">
+      <header>
+        <div>
+          <h1 id="quizTitle">India &amp; Navaratri Quiz</h1>
+          <div class="meta">5 random questions — Modern style</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="progress" class="meta">Question 1 / 5</div>
+        </div>
+      </header>
+
+      <section>
+        <p id="questionText" class="question">Loading question…</p>
+
+        <div id="options" class="options" role="list">
+          <!-- options injected here -->
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </section>
+
+      <div class="controls" aria-hidden="false">
+        <button id="restartBtn" class="btn secondary">Restart</button>
+        <button id="nextBtn" class="btn" disabled>Next</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- final overlay -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="result" role="document">
+      <div class="small">Quiz Completed</div>
+      <div class="score" id="finalScore">0 / 5</div>
+      <div class="small" id="finalText">Nice job!</div>
+      <div style="margin-top:18px;">
+        <button id="playAgain" class="btn" style="margin-right:10px;">Play Again</button>
+        <button id="closeBtn" class="btn secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- QUESTIONS (100 items) ----------
+    const ALL_QUESTIONS = [
+      {"question":"What is the capital of India?","options":["Mumbai","New Delhi","Kolkata","Chennai"],"answer":1},
+      {"question":"Who is known as the Father of the Nation in India?","options":["Jawaharlal Nehru","Mahatma Gandhi","Subhash Chandra Bose","Bhagat Singh"],"answer":1},
+      {"question":"Which is the national animal of India?","options":["Lion","Elephant","Bengal Tiger","Leopard"],"answer":2},
+      {"question":"What is the national currency of India?","options":["Dollar","Rupee","Euro","Yen"],"answer":1},
+      {"question":"Who was the first President of India?","options":["Dr. Rajendra Prasad","S. Radhakrishnan","Indira Gandhi","Zakir Hussain"],"answer":0},
+      {"question":"Which is the largest state in India by area?","options":["Uttar Pradesh","Maharashtra","Rajasthan","Madhya Pradesh"],"answer":2},
+      {"question":"Which river is known as the Ganga of the South?","options":["Godavari","Krishna","Kaveri","Yamuna"],"answer":0},
+      {"question":"Which city is known as the Pink City of India?","options":["Jaipur","Udaipur","Jodhpur","Bikaner"],"answer":0},
+      {"question":"Who wrote the Indian National Anthem?","options":["Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu","Subramania Bharati"],"answer":0},
+      {"question":"Which is the national sport of India (officially)?","options":["Cricket","Hockey","Kabaddi","Football"],"answer":1},
+      {"question":"Which is the longest river in India?","options":["Ganga","Yamuna","Godavari","Narmada"],"answer":0},
+      {"question":"Which is the highest civilian award in India?","options":["Padma Shri","Padma Bhushan","Padma Vibhushan","Bharat Ratna"],"answer":3},
+      {"question":"What is the national flower of India?","options":["Rose","Lotus","Sunflower","Marigold"],"answer":1},
+      {"question":"Who was the first Prime Minister of India?","options":["Mahatma Gandhi","Jawaharlal Nehru","Sardar Patel","Dr. B.R. Ambedkar"],"answer":1},
+      {"question":"Which monument is also called the 'Symbol of Love'?","options":["India Gate","Hawa Mahal","Taj Mahal","Qutub Minar"],"answer":2},
+      {"question":"Which animal is featured on the emblem of the Reserve Bank of India?","options":["Lion","Tiger","Elephant","Panther"],"answer":2},
+      {"question":"Which festival is known as the Festival of Lights?","options":["Holi","Diwali","Eid","Onam"],"answer":1},
+      {"question":"Which Indian state is known as the 'Land of Five Rivers'?","options":["Punjab","Haryana","Gujarat","Bihar"],"answer":0},
+      {"question":"How many colors are there in the Indian National Flag?","options":["2","3","4","5"],"answer":1},
+      {"question":"What is the national fruit of India?","options":["Banana","Mango","Apple","Guava"],"answer":1},
+      {"question":"Which state is famous for the dance form Bharatanatyam?","options":["Kerala","Tamil Nadu","Odisha","Karnataka"],"answer":1},
+      {"question":"Which Indian city is known as the Silicon Valley of India?","options":["Hyderabad","Pune","Bengaluru","Delhi"],"answer":2},
+      {"question":"Where is the famous Sun Temple located?","options":["Rajasthan","Odisha","Tamil Nadu","Gujarat"],"answer":1},
+      {"question":"Which Indian cricketer is known as the 'Little Master'?","options":["Sourav Ganguly","Sunil Gavaskar","MS Dhoni","Virat Kohli"],"answer":1},
+      {"question":"What does the Ashoka Chakra in the Indian flag represent?","options":["Unity","Peace","Law and Dharma","Strength"],"answer":2},
+      {"question":"Which Indian festival is celebrated with colors?","options":["Diwali","Holi","Navaratri","Raksha Bandhan"],"answer":1},
+      {"question":"Who was the first woman Prime Minister of India?","options":["Indira Gandhi","Sonia Gandhi","Pratibha Patil","Sarojini Naidu"],"answer":0},
+      {"question":"Which city is called the City of Lakes in India?","options":["Udaipur","Bhopal","Bengaluru","Kolkata"],"answer":0},
+      {"question":"Which Indian state is famous for Kathakali dance?","options":["Kerala","Tamil Nadu","Karnataka","Odisha"],"answer":0},
+      {"question":"Which is the southernmost point of India?","options":["Kanyakumari","Rameshwaram","Trivandrum","Kanniyakumari"],"answer":0},
+      {"question":"Which Indian river is considered sacred and is worshipped?","options":["Yamuna","Ganga","Godavari","Kaveri"],"answer":1},
+      {"question":"Which Indian monument is also a UNESCO World Heritage Site?","options":["Red Fort","Taj Mahal","Qutub Minar","All of the above"],"answer":3},
+      {"question":"Who is the chief architect of the Indian Constitution?","options":["Mahatma Gandhi","Jawaharlal Nehru","Dr. B.R. Ambedkar","Sardar Patel"],"answer":2},
+      {"question":"Which Indian state has the largest population?","options":["Uttar Pradesh","Maharashtra","Bihar","West Bengal"],"answer":0},
+      {"question":"Which city is known as the Steel City of India?","options":["Jamshedpur","Kolkata","Mumbai","Pune"],"answer":0},
+      {"question":"Which festival is celebrated as the harvest festival in Punjab?","options":["Lohri","Pongal","Makar Sankranti","Baisakhi"],"answer":3},
+      {"question":"Which Indian leader gave the famous 'Tryst with Destiny' speech?","options":["Mahatma Gandhi","Jawaharlal Nehru","Sardar Patel","Subhash Chandra Bose"],"answer":1},
+      {"question":"Which state is called the 'Land of Rising Sun' in India?","options":["Nagaland","Arunachal Pradesh","Manipur","Mizoram"],"answer":1},
+      {"question":"Which is the largest desert in India?","options":["Thar Desert","Rann of Kutch","Sambhar Desert","Kutch Desert"],"answer":0},
+      {"question":"Which Indian monument is also called the 'Gateway of India'?","options":["India Gate","Gateway of India","Qutub Minar","Charminar"],"answer":1},
+      {"question":"Which Indian festival marks the victory of good over evil?","options":["Diwali","Holi","Eid","Navaratri"],"answer":0},
+      {"question":"Which Indian state is famous for its tea gardens in Darjeeling?","options":["Assam","West Bengal","Sikkim","Kerala"],"answer":1},
+      {"question":"Who was the first Indian to win a Nobel Prize?","options":["C.V. Raman","Rabindranath Tagore","Hargobind Khorana","Amartya Sen"],"answer":1},
+      {"question":"Which Indian monument is known as the 'Symbol of Peace'?","options":["Taj Mahal","Lotus Temple","Vidhana Soudha","Akshardham"],"answer":0},
+      {"question":"Which Indian river flows through the state of Kerala?","options":["Ganga","Brahmaputra","Periyar","Godavari"],"answer":2},
+      {"question":"Which city is known as the Garden City of India?","options":["Hyderabad","Bengaluru","Pune","Chennai"],"answer":1},
+      {"question":"Which Indian festival is celebrated over nine nights?","options":["Holi","Diwali","Navaratri","Raksha Bandhan"],"answer":2},
+      {"question":"Which Indian city is called the 'Pink City'?","options":["Jaipur","Udaipur","Jodhpur","Bikaner"],"answer":0},
+      {"question":"Who is the current (2025) President of India?","options":["Droupadi Murmu","Ram Nath Kovind","Pranab Mukherjee","A.P.J. Abdul Kalam"],"answer":0},
+      {"question":"Which Indian dance is performed during Navaratri?","options":["Garba","Bhangra","Kathak","Odissi"],"answer":0},
+      {"question":"Which festival involves decorating cows in Maharashtra?","options":["Pongal","Govardhan Puja","Makar Sankranti","Diwali"],"answer":1},
+      {"question":"Navaratri is celebrated for how many days?","options":["7","9","10","12"],"answer":1},
+      {"question":"During Navaratri, which goddess is primarily worshipped?","options":["Durga","Lakshmi","Saraswati","Parvati"],"answer":0},
+      {"question":"Which dance form is popular during Navaratri in Gujarat?","options":["Garba","Bharatanatyam","Kathakali","Odissi"],"answer":0},
+      {"question":"Which festival follows Navaratri in North India?","options":["Diwali","Holi","Raksha Bandhan","Makar Sankranti"],"answer":0},
+      {"question":"What is the main color associated with the first day of Navaratri?","options":["Red","Yellow","Green","Blue"],"answer":0},
+      {"question":"Which day of Navaratri is dedicated to Goddess Saraswati?","options":["7th","8th","9th","10th"],"answer":1},
+      {"question":"Which sweet is traditionally made during Navaratri?","options":["Ladoo","Peda","Kheer","All of the above"],"answer":3},
+      {"question":"In Maharashtra, which festival coincides with Navaratri?","options":["Ganesh Chaturthi","Gudi Padwa","Dussehra","Makar Sankranti"],"answer":2},
+      {"question":"Which festival involves the Durga Puja pandals?","options":["Holi","Navaratri","Diwali","Eid"],"answer":1},
+      {"question":"During Navaratri, fasting is commonly done to honor which deity?","options":["Durga","Ganesha","Krishna","Vishnu"],"answer":0},
+      {"question":"What is the traditional musical instrument used in Garba?","options":["Dhol","Tabla","Shehnai","Pakhawaj"],"answer":0},
+      {"question":"Navaratri marks the victory of which goddess over Mahishasura?","options":["Durga","Kali","Parvati","Lakshmi"],"answer":0},
+      {"question":"Which region in India celebrates Navaratri with Golu dolls?","options":["Tamil Nadu","Kerala","Karnataka","Andhra Pradesh"],"answer":0},
+      {"question":"Which day of Navaratri is dedicated to Goddess Lakshmi?","options":["1st","3rd","5th","7th"],"answer":3},
+      {"question":"What is the traditional attire for women during Garba?","options":["Saree","Lehenga-Choli","Salwar Kameez","Ghagra"],"answer":1},
+      {"question":"Which flower is commonly used for decorations during Navaratri?","options":["Marigold","Rose","Jasmine","Lotus"],"answer":0},
+      {"question":"Which is the last day of Navaratri called?","options":["Dussehra","Vijayadashami","Diwali","Navami"],"answer":1},
+      {"question":"During Navaratri, which region is famous for Dandiya Raas?","options":["Gujarat","Maharashtra","Rajasthan","Punjab"],"answer":0},
+      {"question":"Which item is offered during Navaratri Puja?","options":["Fruits","Sweets","Flowers","All of the above"],"answer":3},
+      {"question":"Navaratri is celebrated in which seasons?","options":["Summer","Spring","Autumn","Winter"],"answer":2},
+      {"question":"Which day is celebrated as Vijayadashami in Navaratri?","options":["9th","10th","7th","8th"],"answer":1},
+      {"question":"Which Hindu epic mentions the story of Navaratri?","options":["Ramayana","Mahabharata","Bhagavad Gita","Puranas"],"answer":0},
+      {"question":"Which deity is worshipped on the last day of Navaratri?","options":["Durga","Lakshmi","Saraswati","Parvati"],"answer":0},
+      {"question":"What is the purpose of lighting lamps during Navaratri?","options":["To ward off darkness","For decoration","For cooking","To mark Diwali"],"answer":0},
+      {"question":"Which Indian state is famous for Durga Puja celebrations during Navaratri?","options":["West Bengal","Gujarat","Tamil Nadu","Kerala"],"answer":0},
+      {"question":"Which festival involves the 'Ramlila' performances?","options":["Diwali","Holi","Navaratri","Dussehra"],"answer":3},
+      {"question":"Which item is avoided by many people during Navaratri fasting?","options":["Grains","Fruits","Vegetables","Milk"],"answer":0},
+      {"question":"Which color is associated with prosperity during Navaratri?","options":["Yellow","Red","Green","Blue"],"answer":0},
+      {"question":"Which goddess is worshipped on the 7th day of Navaratri?","options":["Katyayani","Skandamata","Kushmanda","Chandraghanta"],"answer":0},
+      {"question":"Which festival is celebrated after 9 nights of Navaratri?","options":["Dussehra","Diwali","Holi","Raksha Bandhan"],"answer":0}
+    ];
+
+    // ---------- CONFIG ----------
+    const TOTAL = 5; // 5 random questions
+
+    // ---------- STATE ----------
+    let pool = []; // selected questions
+    let idx = 0;
+    let score = 0;
+    let locked = false; // true while showing feedback
+
+    // ---------- DOM ----------
+    const qText = document.getElementById('questionText');
+    const optionsDiv = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const progress = document.getElementById('progress');
+    const feedback = document.getElementById('feedback');
+    const overlay = document.getElementById('overlay');
+    const finalScore = document.getElementById('finalScore');
+    const finalText = document.getElementById('finalText');
+    const playAgain = document.getElementById('playAgain');
+    const closeBtn = document.getElementById('closeBtn');
+
+    // ---------- utility ----------
+    function sample(arr, n){
+      const copy = arr.slice();
+      for(let i = copy.length -1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    function startQuiz(){
+      pool = sample(ALL_QUESTIONS, TOTAL);
+      idx = 0;
+      score = 0;
+      locked = false;
+      showQuestion();
+    }
+
+    function showQuestion(){
+      // reset UI
+      feedback.textContent = '';
+      nextBtn.disabled = true;
+      optionsDiv.innerHTML = '';
+
+      const q = pool[idx];
+      qText.innerHTML = `<b>Question ${idx+1} of ${TOTAL}:</b> ${escapeHtml(q.question)}`;
+      progress.textContent = `Question ${idx+1} / ${TOTAL}`;
+
+      // create option elements (radio)
+      q.options.forEach((opt, i) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        label.setAttribute('data-index', i);
+        label.setAttribute('role','listitem');
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'choice';
+        radio.value = i;
+        radio.id = `opt-${i}`;
+        radio.setAttribute('aria-label', opt);
+
+        const span = document.createElement('span');
+        span.className = 'option-label';
+        span.textContent = opt;
+
+        label.appendChild(radio);
+        label.appendChild(span);
+
+        // clicking the whole label selects radio
+        label.addEventListener('click', (evt) => {
+          if(locked) return;
+          // mark the radio - clicking label already checks input, but we force selection
+          radio.checked = true;
+          // remove other highlight classes
+          Array.from(optionsDiv.children).forEach(ch => ch.classList.remove('selected'));
+          label.classList.add('selected');
+          nextBtn.disabled = false;
+        });
+
+        optionsDiv.appendChild(label);
+      });
+
+      // ensure no radio is preselected (clear any default)
+      const radios = optionsDiv.querySelectorAll('input[type=radio]');
+      radios.forEach(r => r.checked = false);
+    }
+
+    function showFeedbackAndAdvance(){
+      if(locked) return;
+      const q = pool[idx];
+      const chosenInput = optionsDiv.querySelector('input[type=radio]:checked');
+      const chosen = chosenInput ? parseInt(chosenInput.value, 10) : -1;
+      const correct = q.answer;
+
+      // lock UI
+      locked = true;
+      // disable pointer events on options while showing feedback
+      optionsDiv.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+
+      // feedback text
+      if(chosen === correct){
+        score++;
+        feedback.innerHTML = `<span style="color:green">Correct ✅</span>`;
+      } else {
+        feedback.innerHTML = `<span style="color:#c33">Wrong ✖</span>`;
+      }
+
+      // highlight correct and chosen
+      optionsDiv.querySelectorAll('.option').forEach(optEl => {
+        const i = parseInt(optEl.getAttribute('data-index'), 10);
+        optEl.classList.remove('selected');
+        if(i === correct){
+          optEl.classList.add('correct');
+        } else if(i === chosen){
+          optEl.classList.add('wrong');
+        }
+      });
+
+      // after short delay, advance or finish
+      setTimeout(() => {
+        // unlock and reset radio buttons before next question
+        optionsDiv.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+        optionsDiv.querySelectorAll('.option').forEach(o => {
+          o.classList.remove('correct','wrong');
+          o.style.pointerEvents = '';
+        });
+        locked = false;
+        idx++;
+        if(idx < TOTAL){
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }, 900);
+    }
+
+    function showResult(){
+      finalScore.textContent = `${score} / ${TOTAL}`;
+      finalText.textContent = score === TOTAL ? 'Excellent! 🎉' : (score >= Math.ceil(TOTAL/2) ? 'Good job!' : 'Try again to improve.');
+      overlay.style.display = 'flex';
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, function(m){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+    }
+
+    // ---------- events ----------
+    nextBtn.addEventListener('click', () => {
+      // If user hasn't selected but somehow button enabled, return
+      const chosen = optionsDiv.querySelector('input[type=radio]:checked');
+      if(!chosen) return;
+      showFeedbackAndAdvance();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      startQuiz();
+    });
+
+    playAgain.addEventListener('click', () => {
+      overlay.style.display = 'none';
+      startQuiz();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      overlay.style.display = 'none';
+    });
+
+    // keyboard accessibility: allow Enter to activate Next when enabled
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && !nextBtn.disabled && !locked){
+        nextBtn.click();
+      }
+    });
+
+    // start
+    startQuiz();
+
+  </script>
+</body>
+</html>
